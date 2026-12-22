@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import pageHtml from '@/data/pageHtml.json';
-import HeroThreeCanvas from './HeroThreeCanvas';
+import SplitHero from './SplitHero';
 
 const SCRIPT_CHAIN = [
   {
@@ -205,34 +206,16 @@ function initOriginalLunesaAnimations() {
         });
       }
 
-      // Hero entrance reveal
-      gsap.from('.section_hero .hero-heading, .section_hero .button-wrapper', {
-        y: 26,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.14,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      });
-
-      // Intro Arc: TRUE radial wheel rotation on scroll (exact same effect as PC)
-      const arc = document.querySelector<HTMLElement>('.section_intro .intro-arc');
-      if (arc) {
-        gsapAny.fromTo(
-          arc,
-          { rotation: 38, scale: 0.54 },
-          {
-            rotation: -38,
-            scale: 0.54,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.section_intro',
-              start: 'top 95%',
-              end: 'bottom 5%',
-              scrub: 1,
-            },
-          }
-        );
+      // Hero entrance reveal (only applies if old hero exists)
+      if (document.querySelector('.section_hero')) {
+        gsap.from('.section_hero .hero-heading, .section_hero .button-wrapper', {
+          y: 26,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.14,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
       }
 
       // Intro statement progressive scroll reveal (like desktop scroll-text)
@@ -240,16 +223,16 @@ function initOriginalLunesaAnimations() {
       if (introStatement) {
         gsapAny.fromTo(
           introStatement,
-          { y: 30, opacity: 0.25 },
+          { y: 24, opacity: 0.3 },
           {
             y: 0,
             opacity: 1,
             ease: 'none',
             scrollTrigger: {
               trigger: introStatement,
-              start: 'top 88%',
-              end: 'top 42%',
-              scrub: 0.8,
+              start: 'top 92%',
+              end: 'top 48%',
+              scrub: 0.7,
             },
           }
         );
@@ -322,6 +305,7 @@ function initOriginalLunesaAnimations() {
 export default function LunesaApp() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const bootedRef = useRef(false);
+  const router = useRouter();
 
   useEffect(() => {
     const root = rootRef.current;
@@ -439,23 +423,88 @@ export default function LunesaApp() {
     // Use capture phase so our API handler runs before Webflow's default form handler
     form?.addEventListener('submit', onFormSubmit, true);
 
+    // Reliable mobile curved card arc scroll animation (works on load & viewport resize)
+    let arcRafId = 0;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const updateMobileArc = () => {
+      const section = root.querySelector<HTMLElement>('.section_intro');
+      const arc = root.querySelector<HTMLElement>('.section_intro .intro-arc');
+      if (!section || !arc) return;
+
+      const isMobile = window.innerWidth <= 767;
+      if (!isMobile) {
+        // Let desktop Webflow/GSAP handle .intro-arc untouched
+        if (arc.dataset.khnMobileArc === '1') {
+          arc.style.transform = '';
+          delete arc.dataset.khnMobileArc;
+        }
+        return;
+      }
+
+      if (prefersReducedMotion) {
+        arc.style.transform = 'scale(0.52) rotate(0deg)';
+        arc.dataset.khnMobileArc = '1';
+        return;
+      }
+
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const total = Math.max(1, vh + rect.height);
+      const progress = Math.max(0, Math.min(1, (vh - rect.top) / total));
+      const angle = 34 - progress * 68; // smoothly sweeps +34deg -> -34deg
+      arc.style.transform = `scale(0.52) rotate(${angle.toFixed(2)}deg)`;
+      arc.dataset.khnMobileArc = '1';
+    };
+
+    const onArcScrollOrResize = () => {
+      cancelAnimationFrame(arcRafId);
+      arcRafId = requestAnimationFrame(updateMobileArc);
+    };
+
+    updateMobileArc();
+    window.addEventListener('scroll', onArcScrollOrResize, { passive: true });
+    window.addEventListener('resize', onArcScrollOrResize, { passive: true });
+
+    // Intercept internal product/page links inside static HTML for instant SPA navigation
+    // (avoids full browser page reloads when clicking product cards on the homepage)
+    const onInternalLinkClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const anchor = (e.target as HTMLElement | null)?.closest('a');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href') || '';
+      if (!href.startsWith('/') || href.startsWith('//') || href.startsWith('/#')) return;
+      e.preventDefault();
+      router.push(href);
+    };
+    const onInternalLinkHover = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest('a');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href') || '';
+      if (href.startsWith('/products') || href === '/contact') {
+        router.prefetch(href);
+      }
+    };
+    root.addEventListener('click', onInternalLinkClick);
+    root.addEventListener('mouseover', onInternalLinkHover);
+
     return () => {
+      cancelAnimationFrame(arcRafId);
+      window.removeEventListener('scroll', onArcScrollOrResize);
+      window.removeEventListener('resize', onArcScrollOrResize);
+      root.removeEventListener('click', onInternalLinkClick);
+      root.removeEventListener('mouseover', onInternalLinkHover);
       form?.removeEventListener('submit', onFormSubmit, true);
       menuLinks.forEach((a) => a.removeEventListener('click', onMenuAnchorClick));
     };
-  }, []);
+  }, [router]);
 
   return (
     <div ref={rootRef} className="page-wrapper">
       <div dangerouslySetInnerHTML={{ __html: pageHtml.announcementBar }} />
       <main className="main-wrapper">
-        <section className="section_hero">
-          <HeroThreeCanvas />
-          <div
-            style={{ display: 'contents' }}
-            dangerouslySetInnerHTML={{ __html: pageHtml.heroInner }}
-          />
-        </section>
+        <SplitHero />
         <div
           style={{ display: 'contents' }}
           dangerouslySetInnerHTML={{ __html: pageHtml.afterHeroHtml }}

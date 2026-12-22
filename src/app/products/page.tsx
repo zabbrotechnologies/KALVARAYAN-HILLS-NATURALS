@@ -248,7 +248,7 @@ export default function ProductsPage() {
               {filtered.map((product) => (
                 <div key={product.slug} role="listitem" className="w-dyn-item">
                   <div className="blog-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                    <Link href={`/products/${product.slug}`} className="blog-card-image-wrapper" style={{ display: 'block' }}>
+                    <Link href={`/products/${product.slug}`} prefetch={true} className="blog-card-image-wrapper" style={{ display: 'block' }}>
                       <img
                         src={product.image_url}
                         loading="lazy"
@@ -270,7 +270,7 @@ export default function ProductsPage() {
                             : 'Price on request'}
                         </div>
                       </div>
-                      <Link href={`/products/${product.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                      <Link href={`/products/${product.slug}`} prefetch={true} style={{ textDecoration: 'none', color: 'inherit' }}>
                         <h2 className="heading-style-5 is-link-title">{product.name}</h2>
                       </Link>
                       <p className="service-card-text" style={{ flex: 1 }}>
@@ -279,6 +279,7 @@ export default function ProductsPage() {
                       <div className="khn-product-card-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.5rem' }}>
                         <Link
                           href={`/products/${product.slug}`}
+                          prefetch={true}
                           className="secondary-button w-inline-block"
                           style={{
                             textAlign: 'center',

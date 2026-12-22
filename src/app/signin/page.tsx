@@ -2,16 +2,13 @@
 
 import { FormEvent, Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 
 function SignInInner() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { user, login, register } = useAuth();
 
-  const initialRole = searchParams.get('role') === 'admin' ? 'admin' : 'user';
-  const [role, setRole] = useState<'user' | 'admin'>(initialRole);
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -31,30 +28,18 @@ function SignInInner() {
     setSubmitting(true);
 
     try {
-      if (role === 'user' && mode === 'signup') {
+      if (mode === 'signup') {
         const created = await register(name, email, password);
         router.push(created.role === 'admin' ? '/admin' : '/account');
       } else {
-        const signedIn = await login(email, password, role);
+        // Role is determined strictly by the authenticated account credentials on the server
+        const signedIn = await login(email, password);
         router.push(signedIn.role === 'admin' ? '/admin' : '/account');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const fillDemo = (targetRole: 'user' | 'admin') => {
-    setRole(targetRole);
-    setMode('signin');
-    setError('');
-    if (targetRole === 'admin') {
-      setEmail('admin@lunesa.com');
-      setPassword('Admin123!');
-    } else {
-      setEmail('user@lunesa.com');
-      setPassword('User123!');
     }
   };
 
@@ -74,6 +59,8 @@ function SignInInner() {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '1rem',
         }}
       >
         <Link
@@ -84,7 +71,7 @@ function SignInInner() {
             src="https://cdn.prod.website-files.com/6a9a97469ce9dca98b513f6b/6ab01f008accdba58194a761_lunera-logo-mark-dark.svg"
             width={29}
             height={33}
-            alt="Lunesa logo"
+            alt="Kalvarayan Hills Naturals logo"
           />
           <div className="navbar-brand-text" style={{ color: '#181615' }}>
             Kalvarayan Hills Naturals
@@ -129,82 +116,20 @@ function SignInInner() {
         >
           <div className="section-eyebrow" style={{ marginBottom: '0.75rem' }}>
             <div className="section-eyebrow-dot" />
-            <div className="caption-label">
-              {role === 'admin' ? 'Admin Portal' : 'Member Access'}
-            </div>
+            <div className="caption-label">Member Access</div>
           </div>
 
           <h1 className="heading-style-3" style={{ marginBottom: '0.5rem' }}>
-            {role === 'admin'
-              ? 'Admin Sign In'
-              : mode === 'signup'
-              ? 'Create Account'
-              : 'Welcome Back'}
+            {mode === 'signup' ? 'Create Account' : 'Welcome Back'}
           </h1>
           <p className="text-color-body" style={{ marginBottom: '1.75rem', fontSize: '0.95rem' }}>
-            {role === 'admin'
-              ? 'Manage products, orders, and studio bookings.'
-              : mode === 'signup'
-              ? 'Join Lunesa to track orders and book faster.'
-              : 'Sign in to view your orders and manage your beauty rituals.'}
+            {mode === 'signup'
+              ? 'Join Kalvarayan Hills Naturals to track orders and shop faster.'
+              : 'Sign in to view your orders and manage your account.'}
           </p>
 
-          {/* Role Toggle: Customer vs Admin */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              background: '#f3f2ea',
-              padding: '0.3rem',
-              borderRadius: '100rem',
-              marginBottom: '1.5rem',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setRole('user');
-                setError('');
-              }}
-              style={{
-                border: 'none',
-                borderRadius: '100rem',
-                padding: '0.6rem 1rem',
-                cursor: 'pointer',
-                fontWeight: 500,
-                fontSize: '0.9rem',
-                background: role === 'user' ? '#181615' : 'transparent',
-                color: role === 'user' ? '#ffffff' : '#505050',
-                transition: 'all 180ms ease',
-              }}
-            >
-              User
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRole('admin');
-                setMode('signin');
-                setError('');
-              }}
-              style={{
-                border: 'none',
-                borderRadius: '100rem',
-                padding: '0.6rem 1rem',
-                cursor: 'pointer',
-                fontWeight: 500,
-                fontSize: '0.9rem',
-                background: role === 'admin' ? '#181615' : 'transparent',
-                color: role === 'admin' ? '#ffffff' : '#505050',
-                transition: 'all 180ms ease',
-              }}
-            >
-              Admin
-            </button>
-          </div>
-
           <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1rem' }}>
-            {role === 'user' && mode === 'signup' && (
+            {mode === 'signup' && (
               <div>
                 <label
                   htmlFor="auth-name"
@@ -218,7 +143,7 @@ function SignInInner() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Clara Fontaine"
+                  placeholder="Your full name"
                   style={{
                     width: '100%',
                     padding: '0.8rem 1rem',
@@ -244,7 +169,7 @@ function SignInInner() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={role === 'admin' ? 'admin@lunesa.com' : 'you@example.com'}
+                placeholder="you@example.com"
                 style={{
                   width: '100%',
                   padding: '0.8rem 1rem',
@@ -312,107 +237,56 @@ function SignInInner() {
             >
               {submitting
                 ? 'Please wait…'
-                : role === 'admin'
-                ? 'Sign in as Admin'
                 : mode === 'signup'
                 ? 'Create Account'
                 : 'Sign In'}
             </button>
           </form>
 
-          {role === 'user' && (
-            <div style={{ textAlign: 'center', marginTop: '1.25rem', fontSize: '0.88rem', color: '#505050' }}>
-              {mode === 'signin' ? (
-                <>
-                  New to Lunesa?{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode('signup');
-                      setError('');
-                    }}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#9c4f35',
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                      textDecoration: 'underline',
-                    }}
-                  >
-                    Create an account
-                  </button>
-                </>
-              ) : (
-                <>
-                  Already have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode('signin');
-                      setError('');
-                    }}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#9c4f35',
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                      textDecoration: 'underline',
-                    }}
-                  >
-                    Sign in
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Quick Demo Credentials */}
-          <div
-            style={{
-              marginTop: '1.5rem',
-              paddingTop: '1.25rem',
-              borderTop: '1px solid #ebeadc',
-              fontSize: '0.8rem',
-              color: '#505050',
-            }}
-          >
-            <div style={{ marginBottom: '0.5rem', fontWeight: 500, color: '#181615' }}>
-              Quick demo sign-in (in-memory mode):
-            </div>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button
-                type="button"
-                onClick={() => fillDemo('user')}
-                style={{
-                  flex: 1,
-                  padding: '0.45rem 0.7rem',
-                  borderRadius: '100rem',
-                  border: '1px solid #d8d6c5',
-                  background: '#f3f2ea',
-                  cursor: 'pointer',
-                  fontSize: '0.78rem',
-                }}
-              >
-                Fill User Demo
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('admin')}
-                style={{
-                  flex: 1,
-                  padding: '0.45rem 0.7rem',
-                  borderRadius: '100rem',
-                  border: '1px solid #d6b885',
-                  background: '#fffaf0',
-                  cursor: 'pointer',
-                  fontSize: '0.78rem',
-                }}
-              >
-                Fill Admin Demo
-              </button>
-            </div>
+          <div style={{ textAlign: 'center', marginTop: '1.25rem', fontSize: '0.88rem', color: '#505050' }}>
+            {mode === 'signin' ? (
+              <>
+                New here?{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signup');
+                    setError('');
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#9c4f35',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    textDecoration: 'underline',
+                  }}
+                >
+                  Create an account
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signin');
+                    setError('');
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#9c4f35',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    textDecoration: 'underline',
+                  }}
+                >
+                  Sign in
+                </button>
+              </>
+            )}
           </div>
         </div>
       </main>

@@ -1,0 +1,13 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kalvarayan Hills natural products icon">
+  <!-- Rising sun behind the hills -->
+  <path d="M19 18C19 15.2386 21.2386 13 24 13C26.7614 13 29 15.2386 29 18" stroke="#9C4F35" stroke-width="2" stroke-linecap="round"/>
+  <path d="M24 8.5V10" stroke="#9C4F35" stroke-width="2" stroke-linecap="round"/>
+  <path d="M15.5 11.5L16.6 12.6" stroke="#9C4F35" stroke-width="2" stroke-linecap="round"/>
+  <path d="M32.5 11.5L31.4 12.6" stroke="#9C4F35" stroke-width="2" stroke-linecap="round"/>
+  <!-- Layered hill peaks -->
+  <path d="M6 34L17.5 19.5L25.5 29.5L30.5 23.5L42 34" stroke="#9C4F35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Rolling hill base -->
+  <path d="M5 38.5C11 35 17 34.5 24 34.5C31 34.5 37 35 43 38.5" stroke="#9C4F35" stroke-width="2" stroke-linecap="round"/>
+  <!-- Natural leaf accent -->
+  <path d="M24 34.5C24 31 26.8 28.5 30 28.5C30 31.7 27.5 34.5 24 34.5Z" fill="#9C4F35" fill-opacity="0.14" stroke="#9C4F35" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>
