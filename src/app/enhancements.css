@@ -823,3 +823,72 @@ body,
   .khn-hero-tile.is-10 { max-width: 4rem; height: 4rem; top: 9%; left: 74%; }
   .khn-hero-tile.is-11 { max-width: 3.2rem; height: 3.9rem; top: 37%; left: 83%; }
 }
+
+/* ==========================================================================
+   Footer Brand Wordmark & Social Buttons Alignment Fix
+   ========================================================================== */
+
+.footer .footer-brand-row {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 1.5rem 2.5rem !important;
+  width: 100% !important;
+}
+
+.footer .footer-wordmark {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: clamp(2.1rem, 5.4vw, 5.6rem) !important;
+  line-height: 0.96 !important;
+  letter-spacing: -0.02em !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0.08em !important;
+}
+
+.footer .footer-social {
+  position: relative !important;
+  z-index: 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  flex-shrink: 0 !important;
+  padding-bottom: 0.4rem !important;
+}
+
+.footer .footer-social-link {
+  width: 2.75rem !important;
+  height: 2.75rem !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.footer .footer-social-icon {
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+@media screen and (max-width: 767px) {
+  .footer .footer-brand-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 1.25rem !important;
+  }
+
+  .footer .footer-wordmark {
+    font-size: clamp(2rem, 9.5vw, 3.2rem) !important;
+  }
+
+  .footer .footer-social {
+    padding-bottom: 0 !important;
+  }
+}
