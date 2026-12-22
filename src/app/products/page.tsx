@@ -244,7 +244,7 @@ export default function ProductsPage() {
               No products matched your search.
             </div>
           ) : (
-            <div role="list" className="blog-list w-dyn-items" style={{ marginTop: '2.5rem' }}>
+            <div role="list" className="blog-list w-dyn-items khn-products-grid" style={{ marginTop: '2.5rem' }}>
               {filtered.map((product) => (
                 <div key={product.slug} role="listitem" className="w-dyn-item">
                   <div className="blog-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -276,7 +276,7 @@ export default function ProductsPage() {
                       <p className="service-card-text" style={{ flex: 1 }}>
                         {product.description}
                       </p>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.5rem' }}>
+                      <div className="khn-product-card-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.5rem' }}>
                         <Link
                           href={`/products/${product.slug}`}
                           className="secondary-button w-inline-block"

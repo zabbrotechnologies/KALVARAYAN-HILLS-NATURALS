@@ -168,6 +168,62 @@ function initOriginalLunesaAnimations() {
     gsap.delayedCall(1, sortAndRefresh);
     gsap.delayedCall(2.5, sortAndRefresh);
     gsap.delayedCall(5, sortAndRefresh);
+
+    // 4. Enable full smooth scroll-reveal & stagger animations on mobile (<= 767px)
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      // Duplicate intro-arc images once so the horizontal marquee loops seamlessly
+      const arc = document.querySelector<HTMLElement>('.section_intro .intro-arc');
+      if (arc && !arc.dataset.mobileLoopReady) {
+        arc.dataset.mobileLoopReady = 'true';
+        const originals = Array.from(arc.querySelectorAll('img'));
+        originals.forEach((img) => {
+          const clone = img.cloneNode(true) as HTMLImageElement;
+          clone.setAttribute('aria-hidden', 'true');
+          arc.appendChild(clone);
+        });
+      }
+
+      // Smooth fade-up animations for all mobile sections & cards
+      const revealTargets = [
+        '.section_products .blog-card',
+        '.section_offer .offer-stat-card',
+        '.section_offer .offer-price-card',
+        '.section_services .services-grid-item',
+        '.section_why-choose .feature-item',
+        '.section_stylists .member-card',
+        '.section_pricing .pricing-card',
+        '.section_transformations .compare-card',
+        '.section_blog .blog-card',
+        '.section_location .location-card',
+      ];
+      revealTargets.forEach((selector) => {
+        const els = document.querySelectorAll(selector);
+        if (!els.length) return;
+        gsap.from(selector, {
+          y: 28,
+          opacity: 0,
+          duration: 0.7,
+          ease: 'power2.out',
+          stagger: 0.08,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: els[0],
+            start: 'top 90%',
+            once: true,
+          },
+        });
+      });
+
+      // Gentle scale-in on hero & section headings for mobile
+      gsap.from('.section_hero .hero-heading, .section_hero .button-wrapper', {
+        y: 22,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.12,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }
   }
 }
 
