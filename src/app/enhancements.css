@@ -112,40 +112,31 @@ body,
     min-width: 0 !important;
   }
 
-  /* Mobile Intro Arc: smooth continuous animated horizontal gallery */
+  /* Mobile Intro Arc: TRUE radial curved wheel matching PC exactly */
   .section_intro {
     overflow: hidden !important;
-    padding-top: 2.5rem !important;
+    position: relative !important;
+    padding-top: 12rem !important;
+    padding-bottom: 5rem !important;
+    min-height: 38rem !important;
   }
 
   .section_intro .intro-arc {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    width: max-content !important;
-    height: auto !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 0.85rem !important;
-    padding: 0 0.85rem 2rem !important;
+    position: absolute !important;
+    top: 34rem !important;
+    left: 50% !important;
+    width: 0 !important;
+    height: 0 !important;
+    display: block !important;
+    transform: scale(0.54);
+    transform-origin: 0 0;
     visibility: visible !important;
     opacity: 1 !important;
-    pointer-events: auto !important;
-    animation: khn-mobile-arc-scroll 26s linear infinite !important;
+    pointer-events: none !important;
     will-change: transform;
   }
 
   .section_intro .intro-arc-image {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    transform: none !important;
-    width: 7.5rem !important;
-    height: 8.5rem !important;
-    flex-shrink: 0 !important;
-    border-radius: 0.85rem !important;
-    object-fit: cover !important;
     visibility: visible !important;
     opacity: 1 !important;
   }

@@ -169,28 +169,103 @@ function initOriginalLunesaAnimations() {
     gsap.delayedCall(2.5, sortAndRefresh);
     gsap.delayedCall(5, sortAndRefresh);
 
-    // 4. Enable full smooth scroll-reveal & stagger animations on mobile (<= 767px)
+    // 4. Full PC-style GSAP ScrollTrigger & scrub animations on mobile (<= 767px)
     if (window.matchMedia('(max-width: 767px)').matches) {
-      // Duplicate intro-arc images once so the horizontal marquee loops seamlessly
-      const arc = document.querySelector<HTMLElement>('.section_intro .intro-arc');
-      if (arc && !arc.dataset.mobileLoopReady) {
-        arc.dataset.mobileLoopReady = 'true';
-        const originals = Array.from(arc.querySelectorAll('img'));
-        originals.forEach((img) => {
-          const clone = img.cloneNode(true) as HTMLImageElement;
-          clone.setAttribute('aria-hidden', 'true');
-          arc.appendChild(clone);
+      const gsapAny = gsap as unknown as {
+        fromTo: (t: unknown, fromVars: Record<string, unknown>, toVars: Record<string, unknown>) => void;
+        to: (t: unknown, vars: Record<string, unknown>) => void;
+      };
+
+      // Hero parallax on scroll (matches desktop depth)
+      const heroBg = document.querySelector('.section_hero .hero-background');
+      const heroWordmark = document.querySelector('.section_hero .hero-wordmark');
+      if (heroBg) {
+        gsapAny.to(heroBg, {
+          yPercent: 18,
+          scale: 1.06,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.section_hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        });
+      }
+      if (heroWordmark) {
+        gsapAny.to(heroWordmark, {
+          yPercent: -24,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.section_hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
         });
       }
 
-      // Smooth fade-up animations for all mobile sections & cards
+      // Hero entrance reveal
+      gsap.from('.section_hero .hero-heading, .section_hero .button-wrapper', {
+        y: 26,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.14,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+
+      // Intro Arc: TRUE radial wheel rotation on scroll (exact same effect as PC)
+      const arc = document.querySelector<HTMLElement>('.section_intro .intro-arc');
+      if (arc) {
+        gsapAny.fromTo(
+          arc,
+          { rotation: 38, scale: 0.54 },
+          {
+            rotation: -38,
+            scale: 0.54,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.section_intro',
+              start: 'top 95%',
+              end: 'bottom 5%',
+              scrub: 1,
+            },
+          }
+        );
+      }
+
+      // Intro statement progressive scroll reveal (like desktop scroll-text)
+      const introStatement = document.querySelector('.intro-statement');
+      if (introStatement) {
+        gsapAny.fromTo(
+          introStatement,
+          { y: 30, opacity: 0.25 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: introStatement,
+              start: 'top 88%',
+              end: 'top 42%',
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+
+      // Scroll-triggered section headings & card staggers
       const revealTargets = [
         '.section_products .blog-card',
         '.section_offer .offer-stat-card',
         '.section_offer .offer-price-card',
+        '.section_offer .offer-image',
         '.section_services .services-grid-item',
         '.section_why-choose .feature-item',
+        '.section_why-choose .why-choose-image',
         '.section_stylists .member-card',
+        '.section_stylists .stylists-cta-card',
         '.section_pricing .pricing-card',
         '.section_transformations .compare-card',
         '.section_blog .blog-card',
@@ -199,29 +274,46 @@ function initOriginalLunesaAnimations() {
       revealTargets.forEach((selector) => {
         const els = document.querySelectorAll(selector);
         if (!els.length) return;
-        gsap.from(selector, {
-          y: 28,
-          opacity: 0,
-          duration: 0.7,
-          ease: 'power2.out',
-          stagger: 0.08,
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: els[0],
-            start: 'top 90%',
-            once: true,
-          },
-        });
+        gsapAny.fromTo(
+          selector,
+          { y: 38, opacity: 0, scale: 0.96 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.75,
+            ease: 'power2.out',
+            stagger: 0.08,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: els[0],
+              start: 'top 90%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
       });
 
-      // Gentle scale-in on hero & section headings for mobile
-      gsap.from('.section_hero .hero-heading, .section_hero .button-wrapper', {
-        y: 22,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
+      // CTA images scroll-triggered parallax fan-out (like desktop)
+      const ctaImgs = document.querySelectorAll('.section_cta .cta-image');
+      ctaImgs.forEach((img, idx) => {
+        const dir = idx % 2 === 0 ? -1 : 1;
+        gsapAny.fromTo(
+          img,
+          { y: 30 * (idx + 1) * 0.4, rotate: dir * 6, scale: 0.9 },
+          {
+            y: -14 * dir,
+            rotate: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.section_cta',
+              start: 'top 95%',
+              end: 'center center',
+              scrub: 1,
+            },
+          }
+        );
       });
     }
   }
